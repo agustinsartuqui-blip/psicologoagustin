@@ -6,5 +6,8 @@
     "directory": "./public",
     "binding": "ASSETS",
     "run_worker_first": ["/api/*"]
+  },
+  "vars": {
+    "MAIL_TO": "agustin.sartuqui@gmail.com"
   }
 }
