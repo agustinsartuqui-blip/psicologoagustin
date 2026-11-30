@@ -1,4 +1,4 @@
-// Cloudflare Pages Function: responde en /api/reserva.
+// Cloudflare Worker: responde en /api/reserva y entrega la web (carpeta public).
 // Recibe la solicitud de cita y la envía por WhatsApp (API Cloud de Meta) y por correo (Resend).
 // Sin dependencias. Los secretos viven en las variables del proyecto, nunca en la web.
 
@@ -107,7 +107,7 @@ function json(obj, status = 200, extra = {}) {
   });
 }
 
-export async function onRequestPost({ request, env }) {
+async function reservar(request, env) {
   let body = null;
   try { body = await request.json(); } catch { body = null; }
   const c = validar(body);
@@ -121,6 +121,13 @@ export async function onRequestPost({ request, env }) {
   return json({ ok: true, whatsapp, email });
 }
 
-export async function onRequest() {
-  return json({ ok: false, error: "Método no permitido." }, 405, { Allow: "POST" });
-}
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (url.pathname === "/api/reserva") {
+      if (request.method === "POST") return reservar(request, env);
+      return json({ ok: false, error: "Método no permitido." }, 405, { Allow: "POST" });
+    }
+    return env.ASSETS.fetch(request);
+  },
+};
