@@ -3,14 +3,14 @@
 ## Qué contiene
 - `public/`: la web (`index.html` y la foto).
 - `src/index.js`: servidor (Cloudflare Worker). Responde en `/api/reserva`, recibe la solicitud de cita y la envía por WhatsApp (API Cloud de Meta) y por correo (Resend).
-- `wrangler.jsonc`: configuración del proyecto. El nombre `psicologoagustin` debe coincidir con el nombre del proyecto en Cloudflare.
+- `wrangler.jsonc`: configuración del proyecto. El nombre `psicologoagustin-web` debe coincidir con el nombre del proyecto en Cloudflare.
 - `.env.example`: lista de variables secretas que hay que cargar en Cloudflare.
 
 ## 1. Publicar
 1. En Cloudflare: Workers & Pages, Create, "Import a repository" y elegí este repositorio.
-2. Dejá el nombre `psicologoagustin`. El comando de build va vacío y el de deploy es `npx wrangler deploy`.
+2. Dejá el nombre `psicologoagustin-web`. El comando de build va vacío y el de deploy es `npx wrangler deploy`.
 3. Tocá Deploy. Si aparece un error 5xx de Cloudflare, esperá unos minutos y reintentá.
-4. Al terminar te da una dirección `psicologoagustin.<tu-cuenta>.workers.dev` con la web funcionando.
+4. Al terminar te da una dirección `psicologoagustin-web.<tu-cuenta>.workers.dev` con la web funcionando.
 
 ## 2. Cargar las variables secretas
 En el proyecto: Settings, Variables and Secrets. Agregá cada variable de `.env.example` como **Secret** y volvé a desplegar:
