@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lic. Agustín Sartuqui</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&display=swap">
+<style>
+/* Layout: cabecera fija, portada en dos columnas, secciones en banda, reserva en dos paneles (calendario / datos). */
+:root{
+  --bg:#F2F5F5; --veil:rgba(244,247,248,.6); --glass:rgba(255,255,255,.58); --surface:#FFFFFF; --ink:#142329; --muted:#4F636A; --line:#D5DFE0;
+  --accent:#1D5C63; --accent-ink:#FFFFFF; --soft:#DCEAEA; --warm:#B9722A; --warm-soft:#F6E8D6;
+  --danger:#A8332B; --ok:#1F6B45;
+  --display:"Fraunces",Georgia,"Times New Roman",serif;
+  --body:"Nunito Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F1A1E; --veil:rgba(10,20,24,.76); --glass:rgba(20,36,42,.62); --surface:#16262B; --ink:#E7EFF0; --muted:#9FB2B7; --line:#2A3D43;
+    --accent:#6FC0C8; --accent-ink:#0B1A1D; --soft:#1C3339; --warm:#E3A765; --warm-soft:#2E2518;
+    --danger:#F08A80; --ok:#7FD1A3; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F1A1E; --veil:rgba(10,20,24,.76); --glass:rgba(20,36,42,.62); --surface:#16262B; --ink:#E7EFF0; --muted:#9FB2B7; --line:#2A3D43;
+  --accent:#6FC0C8; --accent-ink:#0B1A1D; --soft:#1C3339; --warm:#E3A765; --warm-soft:#2E2518;
+  --danger:#F08A80; --ok:#7FD1A3; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 var(--body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+h1,h2,h3{font-family:var(--display);font-weight:500;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.3rem,6.5vw,4rem);letter-spacing:-.01em}
+h2{font-size:clamp(1.8rem,4.2vw,2.6rem);letter-spacing:-.005em}
+h3{font-size:1.35rem}
+p{margin:0}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--warm);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto}
+.eyebrow{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;font:600 1rem var(--body);padding:.85rem 1.4rem;border-radius:999px;border:1.5px solid var(--accent);background:var(--accent);color:var(--accent-ink);text-decoration:none;cursor:pointer;min-height:48px}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn[disabled]{opacity:.45;cursor:not-allowed;filter:none}
+
+/* fondo: paisaje de la foto, desenfocado, con vidrio esmerilado */
+body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(var(--veil),var(--veil)),url("data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAoHCAkIBgoJCAkMCwoMDxoRDw4ODx8WGBMaJSEnJiQhJCMpLjsyKSw4LCMkM0Y0OD0/QkNCKDFITUhATTtBQj//2wBDAQsMDA8NDx4RER4/KiQqPz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz//wAARCALuBLADASIAAhEBAxEB/8QAGgABAQEBAQEBAAAAAAAAAAAAAAECAwQGBf/EABkQAQEBAQEBAAAAAAAAAAAAAAABERICQf/EABkBAQEBAQEBAAAAAAAAAAAAAAABAgMEBf/EABYRAQEBAAAAAAAAAAAAAAAAAAARAf/aAAwDAQACEQMRAD8A+jRUfVfHAAEVAAAQAABAAAAAAUBAAAAAAAFEUAABUAUQUUABUAURQAAFQBRFUAAAAEVAFQBUAAAAAAAQAUFQFUAAAFEAUAAABFQAAAEVABAAUAEAAAAUAAEAAAAAAQFQAAAAAAAAAAAAAAAAABAFQBAAUAAAAAAAAAAAAAAVAFVAFaZWKiqigqooMIqOTQACAAIqAACAAAACKigAAAAAAAAAAAAACiAKIKKAAqAKIoCoAoigAKAAAAAAAAAAAAAAAAgAKAAKgooigAAAAAAAgKIAAAAAAACAKIAAAAAAAAgKIAqAAAAAACAogCiAKIAqAAAAAAAAAACAqAAAAAAAAAAAAACiKCiKCqysVGlRQFRQZArk0gACKgCKgAAAgAAAAAAIAACCiiAoAAAAqAKIAogqKAKAAogCgCKIAoigAKCoAAAKigAAAgKAAAAAAAAAAAAAoogCoAAAAAAAAgCoAAAAAAgAAAAACAogCiAKgAAAAAAAAAAgKIAogCiAKgAAAAIACgAIAIAAAgqqIAogCgAoAKqKoqooiqigiKOTaIoCIoCIoCACIKAgAAAAAAAIKAgqKAqAAAAAAAAAAAKgoogCgAKgCiKIAAogoogCiKAAAAAqAKAAAAAAAIAAAKoAAAAIAqAAAAIAqAAAAAAioAAgAKAAAggogCiCiiAKgAAAAAAAAAAAAIAAAIoqAgAAAAAAAAAAAKBABRFAVIoKrKqjSstAoigqKjk2IqAIqAIoCAAgoCACIKAgoKgAAAgAAAAAAAogoCCoAAAAAAoKgCiKAAIKgKoiiAACooAAACgACgAAAAAAAAAACAACKgoAACAAAAAAAgAAAAAAACKgAAAAAAACgAAAgAAAKAAgAACAogKqAAAgAAAAAAACAAIAKAAKgooAKqKAqKCxUVUVUUFAcm0ABAAQAEFQAAAAEFAQVABQEFAQUBAAEUBBQRAABUUAAQUBAAAAAFBUUAAAAFEUQAAVAFAAAUUQQUBQAAAAAAAAAEEVBQABFQAAAAAAEAAAAAAAAQAAAABAAAAUAAAAAVAAUQAAEAAAAAAAAAAAAAAAAAARBQVAAFRVAAFVFAVFBVRVRVRQUBybQBBAFEAQEVFAAAAAAAAAAAAAUBBQEFARFAQVAABEAAFRQABFAAAAAAAABQABQBAAAAFAAAUFQBQAAAAAAAABBFQUAEQAUBAVAAAAAAAAAARUAAAAEAAKFBQAAAABQAEAQUAQAAAAAAAAAAAABQEFQAAAAAAABQAAVFAVFBSCgKiqiqigqKji2IqAIqAAAgAoAIAAAAAAAACgACgAAAAigIAAigIAAAIIoogoCCgIKAgoCCgIKKACIAKAAKAAAAAooCAAoAAAAAAgAAAIAAioAAAAAAAAIAAIqCgAAAgABQoKAAAAAAACCKgoAAAAAACggAAAAAKAAAAACCgiACgABBVAABSAKqKCqiiCoqgA4tiACACiKggAAIAogCgCgACoAoAgAKAAAAAKgACCoAACCgIAAAIAACiiCgIKAgqAAACgiCgACgAAACgAAKAAAAAAIAAACAAIqAAAAAAAACAACKgoAAAAAAAAAAAAAAAAigIKAgoCCgAAIAAAAACgAAAAAAAAAIooAAAAqooCooiqkUFBQRFRybEVBQAEAAQAAAAAUBAAAAUAAUQBRFAAAAEAAAQAAAFUQUBBQEFAQUEQUBAUEFFEFAQAAAAFBFAQAUAAAAAAAFAAEFQAAEAAAARQEFQAAAAAAAAAAEFAQAAAAAAAAAAAAAAAAAAAAAEAAAAABQAAAAAAAAAAAAAAAVUVQWAIqooKqKDIDk6CAAioAACAAAAAICooAICiKAAAAoAAAAAAogIoigAAAAAAAKAoCCgIKAgoCCgIAAAIAKAAAAAAAAgAAAoAAAAIoogACKAgAAAAACKAgAAAAAAAAAAAIKgAAAAAAAAACAAAAAAAACAAAKAAKIoAAAAAAAAAAAAAAKsRYqKCgoKAqKDIDk6IKgCKgACCAAAAAAKgAAAAoKgCiCCgKAAAAAACooAAAACgACggoAAAAAigIKAgoqIAAACCgIKgiiKoAAAAAAIoogAgAAiiiAAIoCCgIKgAAAAAAAAIAAAAAAiogAKACAAAAAAAAAAAAAACAAAAAKCoqAAoAAAAAAAAAAAAqxFEVUUFioqigoMCo4ugioAACCoCCoAAAAAAAAAAAAAAoAAoCAAAAAqKAAAqKACgAoAKKigAAgIoogoIyKKIACCiogqAAAAAACCiAqCqIKgCKAgCoAAIoogAAAAACKlAAAAAABBUAAAAQAAEVAAAAAAAAAAAAAAAAAQAAAAABUUAAABQAAAAAAAAABVRQVUUFVFEVUUGQHJ0QAEAARUAABAAAAAAAAAAAAAABQAAAAAABUUAAFABQEVQUBQQBQURQEwUVERQEAUQVBEAUABAAABQ+gAACAAAAIKigigiAKAACKAgAACgiiCAKAAAAACCCoAAAAAigIKgAAAAACAAAAAAAAAAoIoCKAACAAoAAAAAAAKACACqCooKqKCqigqooMiji2iKAiKgoACAAAAgoCCgIKCAAAAAAACgAAAAACgIAAKqKKKioKACqiigKAACCgIilBEVFQRUUEVBAAABUAAAAAUEFRQAEAAQBRBUEAFAABFAQAAABFAQUBAAAAAAEUBBUAAAAQEUBBUAAAAAAAAAAAAAAAAAAAAUAAAEABQAAAAUAUFAVGgUFUFAEAcHRAAQAEAARQEAUAAAAAAAAAAAAABAAAAAFAAFAAUBBVRQVWVFVUEFVAFEUAEARUUEVBBFRQRRUQAABUAARQAAAVFBBUUABBFFEAEQVFAAAABFAQVAAAAAAAAEEFRQAAAQEUBBUAAAAARQEFBUFAQAQAAAAAAAAAAAAAAAAAFAABRQBUQVFUVUUFVFBVRVGRUcHRBUARUARagAACKAgoCCgIKAAAAAAAAAAAAAAAAAAoAAKACqiooqKCiKAAAAAgAgqKgioAAogCoAAAAAoACoAAAAIoogAgiiiACCKAgqAAAAKACCCgIKAgqAAAACoKAgoCCgIKAgqAAAgoCCgIKAgCACqIKgAAAAAAAAAAAoCCgIKAAoAKAoogoqgoAiKODqiKAiKAgqAgoCCgIKAgoCCgIKAgoCCgiCgIKAgoCCgIKAigACigAKCgKigAIoqKAACCioiKAgCogoCAAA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oN6ms6aDWprOpoNaaxpoNaaxqaDp0dOeporr0a59HQOumuXS9IOmrrl0vQOmmufR0Dpqax0mg6anTGpqjpqaxpojemsaao3prGmiOmmsauqjejOrqo0M6rSKIqgAVIAFIALUiChSIKFIgoUiChSIKFIgoVIgoUjI0i0iCmFIguGFIyNYhSILhhSIjSFIgoVIyKFIiKhSCKhVgCFIAFICBSKJppSKJppViiaalIoi6UgqKUgqKUgoFIoKUgopSCqpSIqqUiKoUj5gQcHZUERVEAUQRWjWVBrVlZWA3K1KxGoDpK1K5ytSg6ytyuUrcojrK3K5Styg6ytSuUrUoOsq65yroOmmsauqjWmsaaDeprGpoN6msaaDemuemqOmmufRoOmrrlq6Dpq656uiN6axq6DWms6mg1prOpoNams6zaDeprFqWqreprHSdIOmprn0dA6avTl0dA69HTn0dA66a56dA66a56aDpqaxqaDpprn0nQOmnTn0ao6dGuemg6auuemqjrqyucqyiOkq65ytSqOmjErUojS6zq6oqs6oKIBFAKQBCiiCoogEUQKRRApFAKQAKQAKQAKkACkEUWkQUSkRFFpERpCkSoqFIgIlIIJpSAmppVijOmlIprOmlIums6aVY1prOmlI2axq6UjWrrGrpSNKzq6UjSsqlI0rKwqRpUiwpFVI1CkVZEiwpFxcRSkXDBSkfKgObogqIoAAAAAiqsRRFjUZiwG43K5xqUHSVuVylblB0lblcpW5RHSVuVylalB0la1zlXVHTTWNNUa01jU0RvUtYtS0GtTpi+k6B06Tpz6OgdOl6cel6B16XXLpZ6B11dcpV0HXV1z00HTU1nU0G9TWdTVGrWbUtZtBq1m1m1LQatTWLU0Vvo6c9TQdejpy00HXpenLo6B16Xpy6XoHTo6c+joHTo6c9NB01NY00RvTXPTQdNNc9XVHTVlc9XRHSVqVylalB0lalcpWpQdZVlc5VlB0lXWJV0G9XWNNBvV1jTVG9NZ00GtNZ00GtNZ00GtNZ00GtNZ1dBdVnTQaGdNKjQmhRVZCjQgUUQWigJQAKCAUEEKCCUoVm0qWlDWdLWbSqupqWs6UjWprOpqVY1prGppSN6a56aUjpprnppVjpq656aUjpq656ulI6auucqylSOsqyucrUpSNytSucrUpSOkqxiVqUpG41GJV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") center/cover no-repeat}
+.panel,.area,.cred li,header.top{background:var(--glass);-webkit-backdrop-filter:blur(16px) saturate(1.15);backdrop-filter:blur(16px) saturate(1.15)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.panel,.area,.cred li,header.top{background:var(--surface)}}
+.mat{font:500 .8rem var(--body);color:var(--muted);letter-spacing:.01em;white-space:nowrap}
+h2 .mat{font-size:.95rem}
+.social{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .6rem;margin-top:1.5rem}
+.social .eyebrow{margin-right:.2rem}
+.social .btn{padding:.45rem 1.05rem;min-height:40px;font-size:.92rem}
+/* cabecera */
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--line);margin:0 calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding:.7rem max(16px,env(safe-area-inset-right,0px)) .7rem max(16px,env(safe-area-inset-left,0px))}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.brand{font-family:var(--display);font-size:1.25rem;font-weight:500;text-decoration:none;color:var(--ink);min-width:0}
+.brand small{display:block;font:500 .72rem var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+nav.links{display:flex;gap:1.4rem;align-items:center}
+nav.links a:not(.btn){color:var(--ink);text-decoration:none;font-weight:500;font-size:.95rem}
+nav.links a:not(.btn):hover{color:var(--accent)}
+nav.links .btn{padding:.55rem 1.1rem;min-height:40px;font-size:.95rem}
+@media (max-width:760px){nav.links a:not(.btn){display:none}}
+
+/* portada */
+.hero{padding-block:clamp(1rem,2.4vw,1.6rem)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:2rem;align-items:center}
+.hero h1 em{font-style:italic;color:var(--accent)}
+.hero p.lead{font-size:1.15rem;color:var(--muted);max-width:34rem;margin-top:1.25rem}
+.hero .cta{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:2rem}
+.facts{display:flex;flex-wrap:wrap;gap:.5rem 1.2rem;margin-top:1.8rem;padding:0;list-style:none;color:var(--muted);font-size:.92rem}
+.facts li::before{content:"";display:inline-block;width:.5rem;height:.5rem;border-radius:50%;background:var(--warm);margin-right:.5rem}
+.portrait{margin:0;aspect-ratio:4/5;max-width:100%;border-radius:200px 200px 24px 24px;background:var(--soft);border:1px solid var(--line);position:relative;overflow:hidden}
+.portrait img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+@media (max-width:820px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.portrait{max-width:300px;order:-1}}
+
+section.band{padding-block:clamp(1rem,2.4vw,1.5rem);border-top:1px solid var(--line)}
+section.band .head{max-width:40rem;margin-bottom:.9rem}
+section.band .head p{color:var(--muted);margin-top:.8rem}
+
+/* sobre mí */
+.about{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:2rem}
+.about .bio p+p{margin-top:1rem}
+.about .bio p{max-width:40rem}
+.cred{list-style:none;margin:0;padding:0;display:grid;gap:.9rem;align-content:start}
+.cred li{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1rem 1.1rem}
+.cred b{display:block;font-family:var(--display);font-size:1.1rem;font-weight:500}
+.cred span{color:var(--muted);font-size:.92rem}
+@media (max-width:820px){.about{grid-template-columns:minmax(0,1fr)}}
+
+/* áreas */
+.areas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1rem}
+.area{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:1.4rem}
+.area h3{margin-bottom:.5rem}
+.area p{color:var(--muted);font-size:.97rem}
+.area .tag{display:inline-block;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--warm);font-weight:600;margin-bottom:.6rem}
+.also{margin-top:1.4rem;color:var(--muted);font-size:.95rem}
+
+/* cómo funciona */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:1.5rem;list-style:none;padding:0;margin:0;counter-reset:s}
+.steps li{counter-increment:s;padding-top:1rem;border-top:2px solid var(--accent)}
+.steps li::before{content:"Paso " counter(s);display:block;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:.4rem}
+.steps h3{margin-bottom:.4rem}
+.steps p{color:var(--muted);font-size:.97rem}
+
+/* reserva */
+.book{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.5rem;align-items:start}
+@media (max-width:860px){.book{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:1.4rem;min-width:0}
+.panel h3{margin-bottom:.3rem}
+.panel .sub{color:var(--muted);font-size:.92rem;margin-bottom:1.1rem}
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:.6rem}
+.cal-head strong{font-family:var(--display);font-size:1.25rem;font-weight:500;text-transform:capitalize}
+.nav-btn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:1.1rem;cursor:pointer}
+.nav-btn[disabled]{opacity:.35;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.dow{text-align:center;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:.3rem 0;font-weight:600}
+.day{aspect-ratio:1;min-height:40px;border-radius:12px;border:1px solid transparent;background:transparent;color:var(--ink);font:500 .98rem var(--body);cursor:pointer;font-variant-numeric:tabular-nums}
+.day:hover:not([disabled]){background:var(--soft)}
+.day[disabled]{color:var(--muted);opacity:.38;cursor:not-allowed}
+.day.sel{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.day.today{border-color:var(--warm)}
+.legend{font-size:.82rem;color:var(--muted);margin-top:.9rem}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:.5rem;margin-top:1.1rem}
+.slot{padding:.6rem .4rem;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 .95rem var(--body);cursor:pointer;min-height:44px;font-variant-numeric:tabular-nums}
+.slot:hover:not([disabled]){border-color:var(--accent)}
+.slot.sel{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.slot[disabled]{text-decoration:line-through;opacity:.4;cursor:not-allowed}
+.picked{margin-top:1.1rem;padding:.8rem 1rem;border-radius:12px;background:var(--soft);font-weight:500;min-height:3rem}
+label{display:block;font-weight:600;font-size:.92rem;margin-bottom:.35rem}
+.field{margin-bottom:1rem}
+input,select,textarea{width:100%;font:400 1rem var(--body);color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:.75rem .9rem;min-height:48px}
+textarea{min-height:110px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--soft)}
+.hint{font-size:.82rem;color:var(--muted);margin-top:.3rem}
+.err{font-size:.85rem;color:var(--danger);margin-top:.3rem;min-height:1.1em}
+.check{display:flex;gap:.7rem;align-items:flex-start;font-weight:400;font-size:.9rem;color:var(--muted)}
+.check input{width:20px;height:20px;min-height:0;margin-top:.15rem;flex:none;accent-color:var(--accent)}
+.done{display:none;margin-top:1.2rem;padding:1.2rem;border-radius:14px;border:1.5px solid var(--ok);background:var(--surface)}
+.done.show{display:block}
+.done h3{color:var(--ok);margin-bottom:.4rem}
+.done pre{white-space:pre-wrap;word-break:break-word;font:400 .9rem/1.5 var(--body);background:var(--bg);border-radius:10px;padding:.8rem;margin:.8rem 0}
+.row{display:flex;gap:.6rem;flex-wrap:wrap}
+
+/* pagos */
+.price{margin:.4rem 0 .5rem;color:var(--muted);font-size:.95rem}
+.price b{display:block;font-family:var(--display);font-weight:500;font-size:clamp(1.9rem,5vw,2.4rem);line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums}
+.pay{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:1rem}
+.pay .panel ul{list-style:none;padding:0;margin:.8rem 0 0;display:flex;flex-wrap:wrap;gap:.5rem}
+.pay .panel li{padding:.45rem .9rem;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-weight:600;font-size:.9rem}
+.pay .panel li.pp{border-color:var(--warm);background:var(--warm-soft)}
+.opts{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.8rem}
+.opt{font:600 .9rem var(--body);padding:.5rem 1rem;min-height:44px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.opt.pp{border-color:var(--warm);background:var(--warm-soft)}
+.opt:hover{border-color:var(--accent)}
+.opt[aria-checked="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.pay .hint{margin-top:.7rem}
+.note{margin-top:1.2rem;color:var(--muted);font-size:.92rem;max-width:44rem}
+
+/* urgencias (pie) */
+.help{border-top:1px solid var(--line);padding-top:1rem;font-size:.8rem;line-height:1.5}
+.help p{margin:0 0 .5rem}
+.help ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.25rem 1.2rem}
+.help li{white-space:nowrap}
+.help b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.help a{color:inherit;text-decoration:none}
+footer{border-top:1px solid var(--line);padding-block:1.4rem;color:var(--muted);font-size:.9rem}
+footer .wrap{display:grid;gap:.8rem}
+footer .name{font-family:var(--display);font-size:1.3rem;color:var(--ink)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#inicio">Lic. Agustín Sartuqui <span class="mat">(M.N: 60.696; M.P: 2.723)</span><small>Psicoterapia online</small></a>
+    <nav class="links" aria-label="Secciones">
+      <a href="#sobre-mi">Sobre mí</a>
+      <a href="#areas">Áreas</a>
+      <a href="#pagos">Pagos</a>
+      <a class="btn" href="#reservar">Reservar cita</a>
+    </nav>
+  </div>
+</header>
+
+<main id="inicio">
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <p class="eyebrow">Psicología · Enfoque psicoanalítico</p>
+        <h1 style="margin-top:.8rem">Un espacio para <em>poner en palabras</em> lo que te pasa.</h1>
+        <p class="lead">Sesiones de psicoterapia por videollamada, desde donde estés. Escucha atenta, tiempo para pensar y herramientas concretas para el motivo por el que consultás.</p>
+        <div class="cta">
+          <a class="btn" href="#reservar">Reservar una cita</a>
+          <a class="btn ghost" href="#sobre-mi">Conocer al profesional</a>
+        </div>
+        <div class="social">
+          <span class="eyebrow">Redes</span>
+          <a class="btn ghost" href="https://www.linkedin.com/in/agustin-sartuqui/" target="_blank" rel="noopener">LinkedIn</a>
+          <a class="btn ghost" href="https://www.instagram.com/psicologo.agustin/" target="_blank" rel="noopener">Instagram</a>
+          <a class="btn ghost" href="https://www.facebook.com/profile.php?id=61583425264987" target="_blank" rel="noopener">Facebook</a>
+          <a class="btn ghost" href="https://zanamentes.blogspot.com" target="_blank" rel="noopener">Blog</a>
+        </div>
+        <ul class="facts">
+          <li>Atención online</li>
+          <li>Horario de Buenos Aires (GMT-3)</li>
+          <li>Pagos desde Argentina y el exterior</li>
+        </ul>
+      </div>
+      <figure class="portrait"><img src="foto-agustin-sartuqui.jpg" width="838" height="843" alt="Retrato del Lic. Agustín Sartuqui, con anteojos y barba, sonriendo frente a un paisaje urbano"></figure>
+    </div>
+  </section>
+
+  <section class="band" id="sobre-mi">
+    <div class="wrap about">
+      <div>
+        <p class="eyebrow">Sobre mí</p>
+        <h2 style="margin-top:.6rem">Lic. Agustín Sartuqui <span class="mat">(M.N: 60.696; M.P: 2.723)</span></h2>
+        <ul class="cred" style="margin-top:1.6rem">
+          <li><b>Licenciado en Psicología</b><span>Terapeuta con enfoque psicoanalítico</span></li>
+          <li><b>Maestría USAL-APA</b><span>Formación de posgrado</span></li>
+          <li><b>Investigación</b><span>Facultad de Psicología, Universidad del Salvador</span></li>
+          <li><b>Salud mental en empresas</b><span>A cargo del Área de Salud Mental de una empresa en CABA</span></li>
+        </ul>
+      </div>
+      <div class="bio">
+        <p>Soy Licenciado en Psicología y terapeuta con enfoque psicoanalítico, con formación de Maestría en USAL-APA.</p>
+        <p>Cuento con experiencia clínica en el ámbito educativo, trabajando con niños y adolescentes. Asimismo, me he desempeñado en docencia universitaria, en el área de Recursos Humanos y en procesos de selección de personal. Formo parte de actividades de investigación en la Facultad de Psicología de la Universidad del Salvador.</p>
+        <p>Actualmente, estoy a cargo del Área de Salud Mental de una importante empresa en la Ciudad Autónoma de Buenos Aires.</p>
+        <p>Mis ejes de trabajo incluyen la clínica psicoanalítica, las adicciones, la inteligencia emocional, las relaciones interpersonales (familiares y extrafamiliares), la toma de decisiones y las intervenciones terapéutico-didácticas, orientadas a la construcción conjunta de herramientas y recursos en función del motivo de consulta.</p>
+        <p>A través de una escucha activa y de la circulación constante de la palabra, propicio que cada paciente pueda alcanzar un nuevo conocimiento sobre sí mismo y sobre aquello que subyace a su malestar.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="areas">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow">Qué se atiende</p>
+        <h2 style="margin-top:.6rem">Motivos de consulta</h2>
+        <p>Cada proceso parte de lo que trae cada persona. Estas son las áreas en las que se trabaja con mayor frecuencia.</p>
+      </div>
+      <div class="areas">
+        <article class="area"><span class="tag">Individual</span><h3>Ansiedad</h3><p>Preocupación constante, tensión, dificultades para descansar o sensación de estar siempre en alerta.</p></article>
+        <article class="area"><span class="tag">Individual</span><h3>Depresión</h3><p>Tristeza persistente, falta de energía o de interés, cansancio y dificultad para encontrarle sentido a lo cotidiano.</p></article>
+        <article class="area"><span class="tag">Individual</span><h3>Adicciones</h3><p>Consumo de sustancias y otras conductas que se volvieron difíciles de controlar. Un eje central de mi trabajo clínico.</p></article>
+        <article class="area"><span class="tag">Individual</span><h3>Ludopatía</h3><p>Juego compulsivo y apuestas, incluidas las online, con sus consecuencias personales, familiares y económicas.</p></article>
+        <article class="area"><span class="tag">En pareja</span><h3>Terapia de pareja</h3><p>Un espacio compartido para revisar la comunicación, los conflictos y las decisiones de la relación.</p></article>
+      </div>
+      <p class="also">También se trabaja inteligencia emocional, vínculos familiares y extrafamiliares, y toma de decisiones.</p>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow">Cómo funciona</p>
+        <h2 style="margin-top:.6rem">De la reserva a la primera sesión</h2>
+      </div>
+      <ol class="steps">
+        <li><h3>Elegí día y horario</h3><p>Podés reservar con al menos dos días de anticipación.</p></li>
+        <li><h3>Dejá tus datos</h3><p>Correo electrónico, celular y el motivo de consulta, con las palabras que prefieras.</p></li>
+        <li><h3>Recibí la confirmación</h3><p>Se te confirma el turno y se coordina el pago y el enlace de la videollamada.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="band" id="pagos">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow">Medios de pago</p>
+        <h2 style="margin-top:.6rem">Pagá desde donde estés</h2>
+        <p>Una vez confirmado el turno, se te indica cómo abonar la sesión con el medio que te resulte más cómodo.</p>
+      </div>
+      <div class="pay">
+        <div class="panel">
+          <h3>Desde Argentina</h3>
+          <p class="price"><b>60.000 ARS</b>por sesión</p>
+          <p class="sub" style="margin-bottom:0">Pago en pesos argentinos.</p>
+          <div class="opts" role="radiogroup" aria-label="Medio de pago en Argentina">
+            <button type="button" class="opt" role="radio" aria-checked="false" data-m="Tarjeta de débito">Tarjeta de débito</button>
+            <button type="button" class="opt" role="radio" aria-checked="false" data-m="Tarjeta de crédito">Tarjeta de crédito</button>
+            <button type="button" class="opt pp" role="radio" aria-checked="false" data-m="PayPal">PayPal</button>
+            <button type="button" class="opt" role="radio" aria-checked="false" data-m="Transferencia">Transferencia</button>
+          </div>
+          <p class="hint" id="pagoMsg" aria-live="polite">Elegí cómo preferís pagar.</p>
+          <script>
+          (function(){
+            var opts = document.querySelectorAll(".opt"), msg = document.getElementById("pagoMsg");
+            window.__pago = "";
+            function pick(b){
+              window.__pago = b.getAttribute("data-m");
+              opts.forEach(function(o){ o.setAttribute("aria-checked", o === b ? "true" : "false"); });
+              msg.textContent = "Elegiste: " + window.__pago + ". Queda anotado en tu solicitud de cita y se te indica cómo abonar al confirmar el turno.";
+              var pp = document.getElementById("pagoPicked");
+              if(pp){
+                pp.textContent = "Medio de pago: " + window.__pago + ". ";
+                var a = document.createElement("a"); a.href = "#pagos"; a.textContent = "Cambiar"; pp.appendChild(a);
+              }
+            }
+            opts.forEach(function(b){ b.addEventListener("click", function(){ pick(b); }); });
+          })();
+          </script>
+        </div>
+        <div class="panel">
+          <h3>Desde el exterior</h3>
+          <p class="price"><b>40 USD</b>por sesión</p>
+          <p class="sub" style="margin-bottom:0">Pago internacional solo por PayPal.</p>
+          <ul><li class="pp">PayPal</li></ul>
+        </div>
+      </div>
+      <p class="note">Valor de cada sesión de 50 minutos: 60.000 ARS en Argentina y 40 USD en el exterior. El pago se coordina al confirmar el turno.</p>
+    </div>
+  </section>
+
+  <section class="band" id="reservar">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow">Reservar</p>
+        <h2 style="margin-top:.6rem">Reservá tu cita online</h2>
+        <p>Los turnos se toman con un mínimo de dos días de anticipación, de lunes a viernes. Horarios en hora de Buenos Aires (GMT-3).</p>
+      </div>
+      <div class="book">
+        <div class="panel">
+          <h3>1. Elegí la fecha</h3>
+          <p class="sub">Los días en gris no están disponibles.</p>
+          <div class="cal-head">
+            <button class="nav-btn" id="prev" type="button" aria-label="Mes anterior">&#8249;</button>
+            <strong id="monthLabel" aria-live="polite"></strong>
+            <button class="nav-btn" id="next" type="button" aria-label="Mes siguiente">&#8250;</button>
+          </div>
+          <div class="grid" id="dows"></div>
+          <div class="grid" id="days" role="grid" aria-label="Calendario"></div>
+          <p class="legend" id="legend"></p>
+          <div id="slotsWrap" hidden>
+            <h3 style="margin-top:1.3rem;font-size:1.15rem">Horarios disponibles</h3>
+            <div class="slots" id="slots"></div>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>2. Tus datos</h3>
+          <p class="sub">Sesión de 50 minutos por videollamada.</p>
+          <form id="form" novalidate>
+            <div class="picked" id="picked" aria-live="polite">Todavía no elegiste fecha y horario.</div>
+            <div class="picked" id="pagoPicked" aria-live="polite" style="margin-top:.5rem">Medio de pago: sin elegir. <a href="#pagos">Elegirlo</a></div>
+            <div class="field" style="margin-top:1.1rem">
+              <label for="email">Correo electrónico</label>
+              <input id="email" type="email" autocomplete="email" placeholder="nombre@correo.com" inputmode="email">
+              <div class="err" id="e-email"></div>
+            </div>
+            <div class="field">
+              <label for="cel">Celular</label>
+              <input id="cel" type="tel" autocomplete="tel" placeholder="+54 9 11 2345 6789" inputmode="tel">
+              <div class="hint">Incluí el código de país si te comunicás desde el exterior.</div>
+              <div class="err" id="e-cel"></div>
+            </div>
+            <div class="field">
+              <label for="area">Motivo de consulta</label>
+              <select id="area">
+                <option value="">Elegí una opción</option>
+                <option>Ansiedad</option>
+                <option>Depresión</option>
+                <option>Adicciones</option>
+                <option>Ludopatía</option>
+                <option>Terapia de pareja</option>
+                <option>Otro motivo</option>
+              </select>
+              <div class="err" id="e-area"></div>
+            </div>
+            <div class="field">
+              <label for="motivo">Contanos brevemente qué te trae</label>
+              <textarea id="motivo" placeholder="Con tus palabras, como te salga."></textarea>
+              <div class="err" id="e-motivo"></div>
+            </div>
+            <div class="field">
+              <label class="check" for="ok"><input id="ok" type="checkbox"><span>Acepto que me contacten por correo o celular para confirmar el turno. Mis datos se usan solo para coordinar la consulta.</span></label>
+              <div class="err" id="e-ok"></div>
+            </div>
+            <button class="btn" id="send" type="submit" style="width:100%">Solicitar cita</button>
+          </form>
+          <div class="done" id="done" role="status">
+            <h3 id="doneTitle">Solicitud registrada</h3>
+            <p id="doneText"></p>
+            <pre id="summary"></pre>
+            <div class="row">
+              <a class="btn" id="sendWa" href="#" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+              <a class="btn" id="sendMail" href="#" target="_blank" rel="noopener">Enviar por correo</a>
+              <button class="btn ghost" id="copy" type="button">Copiar resumen</button>
+              <button class="btn ghost" id="again" type="button">Reservar otra cita</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="name">Lic. Agustín Sartuqui <span class="mat">(M.N: 60.696; M.P: 2.723)</span></div>
+    <div>Psicólogo · Psicoterapia psicoanalítica online · Atención en horario de Buenos Aires (GMT-3)</div>
+    <div id="contacto"></div>
+    <div class="help">
+      <p>Esta consulta no es un servicio de urgencias. Si estás en riesgo o necesitás ayuda ahora, estas líneas son gratuitas y funcionan en Argentina. Desde el exterior, llamá a la emergencia de tu país.</p>
+      <ul>
+        <li><b><a href="tel:911">911</a></b> Emergencias</li>
+        <li><b><a href="tel:08009990091">0800-999-0091</a></b> Urgencia en salud mental, 24 h</li>
+        <li><b><a href="tel:08003451435">0800 345 1435</a></b> Asistencia al suicida, 8 a 24 h</li>
+        <li><b><a href="tel:141">141</a></b> Adicciones</li>
+        <li><b><a href="tel:+541152630583">+54 11 5263-0583</a></b> S.O.S. Un Amigo Anónimo</li>
+        <li><b><a href="tel:144">144</a></b> Violencia de género</li>
+        <li><b><a href="tel:137">137</a></b> Violencia familiar y sexual</li>
+      </ul>
+    </div>
+  </div>
+  <div class="wrap" style="margin-top:1.2rem">
+    <small>&copy; 2026 Lic. Agustín Sartuqui. Todos los derechos reservados.</small>
+  </div>
+</footer>
+
+<script>
+/* ---- Configuración editable ---- */
+var CONFIG = {
+  horarios: ["09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00","17:00","18:00","19:00","20:00"],
+  diasAnticipacion: 2,      // mínimo de días entre hoy y la cita
+  diasHaciaAdelante: 90,    // hasta cuántos días se puede reservar
+  email: "agustin.sartuqui@gmail.com",   // recibe las solicitudes de cita
+  whatsapp: "+54 9 11 2637-9636"        // recibe las solicitudes de cita
+};
+
+var MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+var DIAS = ["lunes","martes","miércoles","jueves","viernes","sábado","domingo"];
+var DOW = ["L","M","X","J","V","S","D"];
+
+function pad(n){return n<10?"0"+n:""+n}
+function keyOf(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function startOfDay(d){return new Date(d.getFullYear(),d.getMonth(),d.getDate())}
+function addDays(d,n){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()+n);return x}
+
+var today = startOfDay(new Date());
+var minDate = addDays(today, CONFIG.diasAnticipacion);
+var maxDate = addDays(today, CONFIG.diasHaciaAdelante);
+var view = new Date(minDate.getFullYear(), minDate.getMonth(), 1);
+var selDay = null, selSlot = null, taken = {}, db = null;
+
+function isAvailable(d){
+  var wd = d.getDay();
+  return d >= minDate && d <= maxDate && wd !== 0 && wd !== 6;
+}
+function longDate(d){
+  var wd = DIAS[(d.getDay()+6)%7];
+  return wd.charAt(0).toUpperCase()+wd.slice(1)+" "+d.getDate()+" de "+MESES[d.getMonth()]+" de "+d.getFullYear();
+}
+
+function buildDows(){
+  var el = document.getElementById("dows");
+  DOW.forEach(function(t){var s=document.createElement("div");s.className="dow";s.textContent=t;el.appendChild(s)});
+}
+
+function renderCal(){
+  var box = document.getElementById("days");
+  box.textContent = "";
+  document.getElementById("monthLabel").textContent = MESES[view.getMonth()]+" "+view.getFullYear();
+  var first = new Date(view.getFullYear(), view.getMonth(), 1);
+  var offset = (first.getDay()+6)%7;
+  var count = new Date(view.getFullYear(), view.getMonth()+1, 0).getDate();
+  for(var i=0;i<offset;i++){box.appendChild(document.createElement("div"))}
+  for(var n=1;n<=count;n++){
+    (function(n){
+      var d = new Date(view.getFullYear(), view.getMonth(), n);
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "day"; b.textContent = n;
+      if(keyOf(d)===keyOf(today)) b.className += " today";
+      if(selDay && keyOf(d)===keyOf(selDay)) b.className += " sel";
+      if(!isAvailable(d)){ b.disabled = true; }
+      b.setAttribute("aria-label", longDate(d)+(isAvailable(d)?"":", no disponible"));
+      b.addEventListener("click", function(){ selDay = d; selSlot = null; renderCal(); renderSlots(); renderPicked(); });
+      box.appendChild(b);
+    })(n);
+  }
+  var prevMonth = new Date(view.getFullYear(), view.getMonth()-1, 1);
+  var nextMonth = new Date(view.getFullYear(), view.getMonth()+1, 1);
+  document.getElementById("prev").disabled = new Date(prevMonth.getFullYear(), prevMonth.getMonth()+1, 0) < minDate;
+  document.getElementById("next").disabled = nextMonth > maxDate;
+}
+
+function renderSlots(){
+  var wrap = document.getElementById("slotsWrap"), box = document.getElementById("slots");
+  box.textContent = "";
+  if(!selDay){ wrap.hidden = true; return; }
+  wrap.hidden = false;
+  CONFIG.horarios.forEach(function(h){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "slot" + (selSlot===h ? " sel" : ""); b.textContent = h;
+    var busy = !!taken[keyOf(selDay)+"_"+h];
+    if(busy){ b.disabled = true; b.setAttribute("aria-label", h+", ocupado"); }
+    b.addEventListener("click", function(){ selSlot = h; renderSlots(); renderPicked(); });
+    box.appendChild(b);
+  });
+}
+
+function renderPicked(){
+  var el = document.getElementById("picked");
+  if(selDay && selSlot) el.textContent = longDate(selDay)+", "+selSlot+" h (Buenos Aires)";
+  else if(selDay) el.textContent = longDate(selDay)+". Elegí un horario.";
+  else el.textContent = "Todavía no elegiste fecha y horario.";
+}
+
+function setErr(id, msg){ document.getElementById("e-"+id).textContent = msg || ""; }
+
+function validate(){
+  var ok = true;
+  var email = document.getElementById("email").value.trim();
+  var cel = document.getElementById("cel").value.trim();
+  var area = document.getElementById("area").value;
+  var motivo = document.getElementById("motivo").value.trim();
+  setErr("email"); setErr("cel"); setErr("area"); setErr("motivo"); setErr("ok");
+  if(!selDay || !selSlot){ document.getElementById("picked").textContent = "Elegí una fecha y un horario en el calendario."; ok = false; }
+  else if(selDay < minDate){ document.getElementById("picked").textContent = "La cita debe reservarse con al menos dos días de anticipación."; ok = false; }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ setErr("email","Ingresá un correo electrónico válido."); ok = false; }
+  var digits = cel.replace(/\D/g,"");
+  if(digits.length < 8 || digits.length > 15 || /[^\d\s+()\-]/.test(cel)){ setErr("cel","Ingresá un celular válido, con código de área o de país."); ok = false; }
+  if(!area){ setErr("area","Elegí un motivo de consulta."); ok = false; }
+  if(motivo.length < 10){ setErr("motivo","Contanos en pocas palabras qué te trae (mínimo 10 caracteres)."); ok = false; }
+  if(!document.getElementById("ok").checked){ setErr("ok","Necesitamos tu aceptación para contactarte."); ok = false; }
+  return ok ? {email:email, cel:cel, area:area, motivo:motivo} : null;
+}
+
+function summaryText(data){
+  return "Solicitud de cita con el Lic. Agustín Sartuqui\n" +
+    "Fecha: " + longDate(selDay) + "\nHora: " + selSlot + " h (Buenos Aires, GMT-3)\n" +
+    "Correo: " + data.email + "\nCelular: " + data.cel + "\n" +
+    "Consulta: " + data.area + "\nMotivo: " + data.motivo +
+    (window.__pago ? "\nMedio de pago preferido: " + window.__pago : "");
+}
+
+async function saveBooking(data){
+  try{
+    var r = await fetch("/api/reserva", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({fecha:keyOf(selDay), hora:selSlot, email:data.email, celular:data.cel, area:data.area, motivo:data.motivo, pago:window.__pago || ""})
+    });
+    if(r.status === 409) return "busy";
+    return r.ok;
+  }catch(e){ return false; }
+}
+
+function contactLine(){
+  var parts = [];
+  if(CONFIG.email) parts.push(CONFIG.email);
+  if(CONFIG.whatsapp) parts.push(CONFIG.whatsapp);
+  return parts.join(" · ");
+}
+
+document.getElementById("form").addEventListener("submit", async function(ev){
+  ev.preventDefault();
+  var data = validate();
+  if(!data) return;
+  var btn = document.getElementById("send");
+  btn.disabled = true; btn.textContent = "Enviando…";
+  var res = await saveBooking(data);
+  btn.disabled = false; btn.textContent = "Solicitar cita";
+  if(res === "busy"){ document.getElementById("picked").textContent = "Ese horario acaba de ser reservado. Elegí otro."; selSlot = null; renderSlots(); return; }
+  var txt = summaryText(data);
+  document.getElementById("summary").textContent = txt;
+  var c = contactLine();
+  if(res === true){
+    document.getElementById("doneTitle").textContent = "Solicitud enviada";
+    document.getElementById("doneText").textContent = "Enviamos tu pedido para el " + longDate(selDay).toLowerCase() + " a las " + selSlot + " h al profesional. Te va a escribir para confirmar el turno y coordinar el pago.";
+  } else {
+    document.getElementById("doneTitle").textContent = "Tu solicitud está lista";
+    document.getElementById("doneText").textContent = "No pudimos enviar tu solicitud automáticamente. Enviá el resumen por WhatsApp o por correo con los botones de abajo para confirmar el turno.";
+  }
+  var subject = "Solicitud de cita: " + longDate(selDay) + ", " + selSlot + " h";
+  document.getElementById("sendWa").href = "https://wa.me/" + CONFIG.whatsapp.replace(/\D/g,"") + "?text=" + encodeURIComponent(txt);
+  document.getElementById("sendMail").href = "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(CONFIG.email) + "&su=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(txt);
+  document.getElementById("sendWa").style.display = res === true ? "none" : "";
+  document.getElementById("sendMail").style.display = res === true ? "none" : "";
+  document.getElementById("form").style.display = "none";
+  document.getElementById("done").className = "done show";
+  document.getElementById("done").scrollIntoView({behavior:"smooth", block:"center"});
+});
+
+document.getElementById("copy").addEventListener("click", function(){
+  var t = document.getElementById("summary").textContent, b = this;
+  function sel(){ var r = document.createRange(); r.selectNodeContents(document.getElementById("summary")); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = "Seleccionado, copialo"; }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(function(){ b.textContent = "Copiado"; }, sel);
+  } else sel();
+});
+document.getElementById("again").addEventListener("click", function(){
+  document.getElementById("form").reset();
+  document.getElementById("form").style.display = "";
+  document.getElementById("done").className = "done";
+  document.getElementById("copy").textContent = "Copiar resumen";
+  selSlot = null; renderSlots(); renderPicked();
+});
+
+document.getElementById("prev").addEventListener("click", function(){ view = new Date(view.getFullYear(), view.getMonth()-1, 1); renderCal(); });
+document.getElementById("next").addEventListener("click", function(){ view = new Date(view.getFullYear(), view.getMonth()+1, 1); renderCal(); });
+
+document.getElementById("legend").textContent = "Primer día disponible: " + longDate(isAvailable(minDate) ? minDate : (function(){var d=minDate;while(!isAvailable(d)) d=addDays(d,1);return d})()).toLowerCase() + ".";
+var cl = contactLine();
+if(cl){ document.getElementById("contacto").textContent = "Contacto: " + cl; }
+
+buildDows(); renderCal(); renderSlots(); renderPicked();
+
+</script>
+</body>
+</html>
