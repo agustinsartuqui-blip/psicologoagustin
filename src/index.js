@@ -63,7 +63,16 @@ function resumen(c) {
   ].join("\n");
 }
 
+async function enviarWhatsAppCallMeBot(c, env) {
+  const tel = String(env.WHATSAPP_TO || "").replace(/\D/g, "");
+  const url = "https://api.callmebot.com/whatsapp.php?phone=" + tel +
+    "&text=" + encodeURIComponent(resumen(c)) + "&apikey=" + encodeURIComponent(env.CALLMEBOT_APIKEY);
+  const r = await fetch(url, { signal: AbortSignal.timeout(10000) });
+  if (!r.ok) throw new Error("CallMeBot " + r.status + " " + (await r.text()).slice(0, 200));
+}
+
 async function enviarWhatsApp(c, env) {
+  if (env.CALLMEBOT_APIKEY && env.WHATSAPP_TO && !env.WHATSAPP_TOKEN) return enviarWhatsAppCallMeBot(c, env);
   const { WHATSAPP_TOKEN, WHATSAPP_PHONE_ID, WHATSAPP_TO } = env;
   if (!WHATSAPP_TOKEN || !WHATSAPP_PHONE_ID || !WHATSAPP_TO) throw new Error("WhatsApp sin configurar");
   const plantilla = env.WHATSAPP_TEMPLATE || "hello_world";

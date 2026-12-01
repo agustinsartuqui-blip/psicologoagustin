@@ -49,3 +49,10 @@ Respuesta esperada: `{"ok":true,"whatsapp":true,"email":true}` (o `false` en el 
 - No hay CAPTCHA ni límite por persona. Para evitar spam conviene sumar Cloudflare Turnstile.
 - Los mensajes llevan datos de salud de pacientes. Revisá la Ley 25.326 de protección de datos personales y las políticas de WhatsApp y Resend antes de salir a producción.
 - Los pagos siguen siendo informativos: la web no cobra.
+
+## WhatsApp automático sin Meta (CallMeBot)
+Alternativa gratuita y no oficial para recibir el aviso en el propio WhatsApp:
+1. Agendá el número +34 644 52 74 88 y enviale por WhatsApp: `I allow callmebot to send me messages`.
+2. Te responde con una clave (apikey).
+3. En Cloudflare cargá como Secret `CALLMEBOT_APIKEY` (la clave) y `WHATSAPP_TO` (`5491126379636`). No cargues `WHATSAPP_TOKEN`.
+No es un servicio oficial de WhatsApp: puede fallar o cambiar. Para algo estable usá la API Cloud de Meta (sección 4).
