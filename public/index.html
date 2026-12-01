@@ -601,6 +601,8 @@ document.getElementById("form").addEventListener("submit", async function(ev){
   document.getElementById("summary").textContent = txt;
   var c = contactLine();
   if(res === true){
+    // Conversión de Google Ads: solo cuenta la reserva, no envía ningún dato del formulario.
+    try{ if(typeof gtag === "function") gtag("event", "conversion", {"send_to": "AW-10791079815/QdqpCKDkm8MdEIefy5ko"}); }catch(e){}
     document.getElementById("doneTitle").textContent = "Solicitud enviada";
     document.getElementById("doneText").textContent = "Enviamos tu pedido para el " + longDate(selDay).toLowerCase() + " a las " + selSlot + " h al profesional. Te va a escribir para confirmar el turno y coordinar el pago.";
   } else {
