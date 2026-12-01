@@ -38,7 +38,7 @@ Con una fecha hábil con más de 2 días de anticipación:
 ```
 curl -X POST https://TU-DIRECCION.workers.dev/api/reserva \
   -H "Content-Type: application/json" \
-  -d '{"fecha":"2026-12-07","hora":"10:00","email":"prueba@correo.com","celular":"+54 9 11 2345 6789","area":"Ansiedad","motivo":"Prueba de reserva desde la web"}'
+  -d '{"fecha":"2026-12-07","hora":"10:00","nombre":"Ana Prueba","email":"prueba@correo.com","celular":"+54 9 11 2345 6789","area":"Ansiedad","motivo":"Prueba de reserva desde la web"}'
 ```
 
 Respuesta esperada: `{"ok":true,"whatsapp":true,"email":true}` (o `false` en el medio que todavía no configuraste). Los errores de Meta o Resend aparecen en los logs del Worker.

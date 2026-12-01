@@ -348,6 +348,11 @@ footer .name{font-family:var(--display);font-size:1.3rem;color:var(--ink)}
             <div class="picked" id="picked" aria-live="polite">Todavía no elegiste fecha y horario.</div>
             <div class="picked" id="pagoPicked" aria-live="polite" style="margin-top:.5rem">Medio de pago: sin elegir. <a href="#pagos">Elegirlo</a></div>
             <div class="field" style="margin-top:1.1rem">
+              <label for="nombre">Nombre y apellido</label>
+              <input id="nombre" type="text" autocomplete="name" placeholder="Nombre y apellido" maxlength="80">
+              <div class="err" id="e-nombre"></div>
+            </div>
+            <div class="field">
               <label for="email">Correo electrónico</label>
               <input id="email" type="email" autocomplete="email" placeholder="nombre@correo.com" inputmode="email">
               <div class="err" id="e-email"></div>
@@ -515,26 +520,28 @@ function setErr(id, msg){ document.getElementById("e-"+id).textContent = msg || 
 
 function validate(){
   var ok = true;
+  var nombre = document.getElementById("nombre").value.replace(/\s+/g," ").trim();
   var email = document.getElementById("email").value.trim();
   var cel = document.getElementById("cel").value.trim();
   var area = document.getElementById("area").value;
   var motivo = document.getElementById("motivo").value.trim();
-  setErr("email"); setErr("cel"); setErr("area"); setErr("motivo"); setErr("ok");
+  setErr("nombre"); setErr("email"); setErr("cel"); setErr("area"); setErr("motivo"); setErr("ok");
   if(!selDay || !selSlot){ document.getElementById("picked").textContent = "Elegí una fecha y un horario en el calendario."; ok = false; }
   else if(selDay < minDate){ document.getElementById("picked").textContent = "La cita debe reservarse con al menos dos días de anticipación."; ok = false; }
+  if(nombre.length < 3 || !/\s/.test(nombre)){ setErr("nombre","Ingresá tu nombre y apellido."); ok = false; }
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ setErr("email","Ingresá un correo electrónico válido."); ok = false; }
   var digits = cel.replace(/\D/g,"");
   if(digits.length < 8 || digits.length > 15 || /[^\d\s+()\-]/.test(cel)){ setErr("cel","Ingresá un celular válido, con código de área o de país."); ok = false; }
   if(!area){ setErr("area","Elegí un motivo de consulta."); ok = false; }
   if(motivo.length < 10){ setErr("motivo","Contanos en pocas palabras qué te trae (mínimo 10 caracteres)."); ok = false; }
   if(!document.getElementById("ok").checked){ setErr("ok","Necesitamos tu aceptación para contactarte."); ok = false; }
-  return ok ? {email:email, cel:cel, area:area, motivo:motivo} : null;
+  return ok ? {nombre:nombre, email:email, cel:cel, area:area, motivo:motivo} : null;
 }
 
 function summaryText(data){
   return "Solicitud de cita con el Lic. Agustín Sartuqui\n" +
     "Fecha: " + longDate(selDay) + "\nHora: " + selSlot + " h (Buenos Aires, GMT-3)\n" +
-    "Correo: " + data.email + "\nCelular: " + data.cel + "\n" +
+    "Paciente: " + data.nombre + "\nCorreo: " + data.email + "\nCelular: " + data.cel + "\n" +
     "Consulta: " + data.area + "\nMotivo: " + data.motivo +
     (window.__pago ? "\nMedio de pago preferido: " + window.__pago : "");
 }
@@ -544,7 +551,7 @@ async function saveBooking(data){
     var r = await fetch("/api/reserva", {
       method: "POST",
       headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({fecha:keyOf(selDay), hora:selSlot, email:data.email, celular:data.cel, area:data.area, motivo:data.motivo, pago:window.__pago || ""})
+      body: JSON.stringify({fecha:keyOf(selDay), hora:selSlot, nombre:data.nombre, email:data.email, celular:data.cel, area:data.area, motivo:data.motivo, pago:window.__pago || ""})
     });
     if(r.status === 409) return "busy";
     return r.ok;

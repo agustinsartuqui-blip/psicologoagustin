@@ -23,7 +23,7 @@ function limpiar(t, max) {
 function validar(b, now = new Date()) {
   if (!b || typeof b !== "object") return "Solicitud inválida.";
   const fecha = limpiar(b.fecha, 10), hora = limpiar(b.hora, 5);
-  const email = limpiar(b.email, 120), celular = limpiar(b.celular, 30);
+  const nombre = limpiar(b.nombre, 80), email = limpiar(b.email, 120), celular = limpiar(b.celular, 30);
   const area = limpiar(b.area, 40), motivo = limpiar(b.motivo, 600);
   const pagoIn = limpiar(b.pago, 30), pago = PAGOS.includes(pagoIn) ? pagoIn : "";
   if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) return "Fecha inválida.";
@@ -35,12 +35,13 @@ function validar(b, now = new Date()) {
   const wd = d.getUTCDay();
   if (wd === 0 || wd === 6) return "Solo se atiende de lunes a viernes.";
   if (!HORARIOS.includes(hora)) return "Horario inválido.";
+  if (nombre.length < 3 || !/\s/.test(nombre)) return "Ingresá nombre y apellido.";
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return "Correo electrónico inválido.";
   const dig = celular.replace(/\D/g, "");
   if (dig.length < 8 || dig.length > 15 || /[^\d\s+()\-]/.test(celular)) return "Celular inválido.";
   if (!AREAS.includes(area)) return "Motivo de consulta inválido.";
   if (motivo.length < 10) return "El motivo de consulta es muy corto.";
-  return { fecha, hora, email, celular, area, motivo, pago };
+  return { fecha, hora, nombre, email, celular, area, motivo, pago };
 }
 
 function fechaLarga(f) {
@@ -53,6 +54,7 @@ function resumen(c) {
     "Solicitud de cita con el Lic. Agustín Sartuqui",
     `Fecha: ${fechaLarga(c.fecha)}`,
     `Hora: ${c.hora} h (Buenos Aires, GMT-3)`,
+    `Paciente: ${c.nombre}`,
     `Correo: ${c.email}`,
     `Celular: ${c.celular}`,
     `Consulta: ${c.area}`,
@@ -69,7 +71,7 @@ async function enviarWhatsApp(c, env) {
   const template = { name: plantilla, language: { code: idioma } };
   if (plantilla !== "hello_world") {
     // La plantilla debe tener 5 variables: {{1}} fecha y hora, {{2}} correo, {{3}} celular, {{4}} consulta, {{5}} motivo.
-    const vals = [`${fechaLarga(c.fecha)}, ${c.hora} h`, c.email, c.celular, c.area, c.motivo + (c.pago ? ` | Pago: ${c.pago}` : "")];
+    const vals = [`${fechaLarga(c.fecha)}, ${c.hora} h`, `${c.nombre} (${c.email})`, c.celular, c.area, c.motivo + (c.pago ? ` | Pago: ${c.pago}` : "")];
     template.components = [{ type: "body", parameters: vals.map((text) => ({ type: "text", text: limpiar(text, 500) })) }];
   }
   const version = env.WHATSAPP_API_VERSION || "v21.0";
