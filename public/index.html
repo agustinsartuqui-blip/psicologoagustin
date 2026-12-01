@@ -437,7 +437,8 @@ var CONFIG = {
   diasAnticipacion: 2,      // mínimo de días entre hoy y la cita
   diasHaciaAdelante: 90,    // hasta cuántos días se puede reservar
   email: "agustin.sartuqui@gmail.com",   // recibe las solicitudes de cita
-  whatsapp: "+54 9 11 2637-9636"        // recibe las solicitudes de cita
+  whatsapp: "+54 9 11 2637-9636",       // recibe las solicitudes de cita
+  whatsappLink: "https://api.whatsapp.com/message/2CZEBXM2OYHSF1?autoload=1&app_absent=0"
 };
 
 var MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
@@ -587,9 +588,9 @@ document.getElementById("form").addEventListener("submit", async function(ev){
     document.getElementById("doneText").textContent = "No pudimos enviar tu solicitud automáticamente. Enviá el resumen por WhatsApp o por correo con los botones de abajo para confirmar el turno.";
   }
   var subject = "Solicitud de cita: " + longDate(selDay) + ", " + selSlot + " h";
-  document.getElementById("sendWa").href = "https://wa.me/" + CONFIG.whatsapp.replace(/\D/g,"") + "?text=" + encodeURIComponent(txt);
+  document.getElementById("sendWa").href = CONFIG.whatsappLink + "&text=" + encodeURIComponent(txt);
   document.getElementById("sendMail").href = "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(CONFIG.email) + "&su=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(txt);
-  document.getElementById("sendWa").style.display = res === true ? "none" : "";
+  document.getElementById("sendWa").style.display = "";
   document.getElementById("sendMail").style.display = res === true ? "none" : "";
   document.getElementById("form").style.display = "none";
   document.getElementById("done").className = "done show";
